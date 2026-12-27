@@ -74,13 +74,16 @@ class OmnisCalendar(CoordinatorEntity, CalendarEntity):
         self, hass: HomeAssistant, start_date: datetime, end_date: datetime
     ) -> list[CalendarEvent]:
         """Return calendar events within a datetime range."""
-        events = self._get_events_list()
-
-        # Convert range to date for comparison
-        start = start_date.date()
-        end = end_date.date()
-
-        return [event for event in events if event.start >= start and event.end <= end]
+        # All-day events last from midnight to midnight in HA's time zone. Return those
+        # overlapping the range, not only those which fit in it: calendar triggers
+        # ask for windows of a few minutes.
+        events = [
+            event
+            for event in self._get_events_list()
+            if dt_util.start_of_local_day(event.start) < end_date
+            and dt_util.start_of_local_day(event.end) > start_date
+        ]
+        return sorted(events, key=lambda event: event.start)
 
     def _get_events_list(self) -> list[CalendarEvent]:
         """Convert loans to CalendarEvents."""

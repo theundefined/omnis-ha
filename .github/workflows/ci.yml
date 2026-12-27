@@ -28,6 +28,20 @@ jobs:
       - name: Check Black
         run: black --check .
 
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"  # The only version supported by current Home Assistant
+      - name: Install dependencies
+        run: pip install -r requirements_test.txt
+      - name: Run tests
+        run: python -m pytest
+
   hacs:
     name: HACS Action
     runs-on: ubuntu-latest

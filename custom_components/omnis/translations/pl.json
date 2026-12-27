@@ -16,10 +16,31 @@
           "institution": "Kod instytucji",
           "view": "Identyfikator widoku"
         }
+      },
+      "reauth_confirm": {
+        "title": "Zaloguj się ponownie",
+        "description": "Biblioteka odrzuciła zapisane hasło konta {username}. Podaj aktualne hasło.",
+        "data": {
+          "password": "Hasło"
+        }
       }
     },
     "error": {
-      "auth": "Błędne uwierzytelnienie"
+      "auth": "Błędne uwierzytelnienie",
+      "cannot_connect": "Nie udało się połączyć z biblioteką",
+      "unknown": "Nieoczekiwany błąd"
+    },
+    "abort": {
+      "already_configured": "To konto jest już skonfigurowane",
+      "reauth_successful": "Hasło zostało zaktualizowane"
+    }
+  },
+  "exceptions": {
+    "entry_not_loaded": {
+      "message": "Wybrane konto OMNIS nie istnieje lub nie jest załadowane."
+    },
+    "renew_failed": {
+      "message": "Nie udało się prolongować wypożyczenia: {error}"
     }
   }
 }

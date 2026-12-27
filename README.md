@@ -20,6 +20,7 @@ Integracja kont bibliotecznych systemu OMNIS (Ex Libris Primo). Obecnie zoptymal
     *   Monitoring of account balance and fines / Monitorowanie salda kar na koncie.
 *   🔄 **Renewals / Prolongaty**:
     *   Service `omnis.renew_loan` to renew books directly from HA / Usługa do prolongowania książek bezpośrednio z HA.
+    *   The action fails with an error when the library rejects the renewal; `loan_id` is listed in the attributes of the total loans sensor / Akcja kończy się błędem, gdy biblioteka odrzuci prolongatę; `loan_id` jest w atrybutach sensora wszystkich wypożyczeń.
 
 ## Installation / Instalacja
 
@@ -42,6 +43,10 @@ Integracja kont bibliotecznych systemu OMNIS (Ex Libris Primo). Obecnie zoptymal
 3.  Search for **OMNIS Library**.
 4.  Enter your library credentials (username and password).
 5.  Select your library (e.g., "Biblioteka Raczyńskich") or choose "Custom" to enter API details manually.
+
+When the library rejects the saved password (e.g. after you changed it), Home Assistant asks for the new one; the integration doesn't have to be removed and added again.
+
+Gdy biblioteka odrzuci zapisane hasło (np. po jego zmianie), Home Assistant poprosi o nowe; nie trzeba usuwać i ponownie dodawać integracji.
 
 ## Dashboard Card Example / Przykładowa karta
 
@@ -91,4 +96,14 @@ content: >
   {% endfor %}
   {% endif %}
 title: Loans Overview
+```
+
+## Development / Rozwój
+
+Tests need the Python version required by current Home Assistant (3.14) / Testy wymagają wersji Pythona używanej przez aktualne Home Assistant (3.14):
+
+```bash
+pip install -r requirements_test.txt black
+python -m pytest
+black --check .
 ```
