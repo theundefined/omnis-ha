@@ -16,10 +16,31 @@
           "institution": "Institution Code",
           "view": "View ID"
         }
+      },
+      "reauth_confirm": {
+        "title": "Log in again",
+        "description": "The library rejected the saved password for account {username}. Enter the current password.",
+        "data": {
+          "password": "Password"
+        }
       }
     },
     "error": {
-      "auth": "Invalid authentication"
+      "auth": "Invalid authentication",
+      "cannot_connect": "Failed to connect to the library",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This account is already configured",
+      "reauth_successful": "The password has been updated"
+    }
+  },
+  "exceptions": {
+    "entry_not_loaded": {
+      "message": "The selected OMNIS account does not exist or is not loaded."
+    },
+    "renew_failed": {
+      "message": "The loan could not be renewed: {error}"
     }
   }
 }

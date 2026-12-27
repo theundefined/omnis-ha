@@ -1,0 +1,7 @@
+# Home Assistant pins its dependencies only in this constraints file; without it pip
+# picks newer, incompatible ones. Keep the version equal to the homeassistant version
+# required by the pytest plugin below, and update both together.
+-c https://raw.githubusercontent.com/home-assistant/core/2026.10.4/homeassistant/package_constraints.txt
+pytest-homeassistant-custom-component==0.13.375
+# Same as "requirements" in custom_components/omnis/manifest.json
+omnis-py==0.2.14

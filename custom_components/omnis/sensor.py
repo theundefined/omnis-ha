@@ -1,4 +1,4 @@
-from datetime import datetime, date
+from datetime import datetime
 import logging
 
 from homeassistant.components.sensor import (
@@ -7,7 +7,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -34,15 +34,23 @@ async def async_setup_entry(
     # Next Due Date sensor
     entities.append(OmnisNextDueSensor(coordinator, entry))
 
-    # Branch sensors logic
-    branches = set()
-    for loan in coordinator.data["loans"]:
-        branches.add(loan.location_name)
-
-    for branch in branches:
-        entities.append(OmnisBranchSensor(coordinator, entry, branch))
-
     async_add_entities(entities)
+
+    # Branch sensors: added also later, when a book from a new branch is borrowed
+    known_branches = set()
+
+    @callback
+    def add_new_branches() -> None:
+        branches = {loan.location_name for loan in coordinator.data["loans"]}
+        new_branches = sorted(branches - known_branches)
+        if new_branches:
+            known_branches.update(new_branches)
+            async_add_entities(
+                OmnisBranchSensor(coordinator, entry, branch) for branch in new_branches
+            )
+
+    add_new_branches()
+    entry.async_on_unload(coordinator.async_add_listener(add_new_branches))
 
 
 class OmnisBaseSensor(CoordinatorEntity, SensorEntity):
@@ -185,7 +193,7 @@ class OmnisNextDueSensor(OmnisBaseSensor):
         valid_loans.sort(key=lambda x: x[0])
         nearest_date, nearest_loan = valid_loans[0]
 
-        days_until = (nearest_date - date.today()).days
+        days_until = (nearest_date - dt_util.now().date()).days
 
         return {
             "days_until": days_until,
