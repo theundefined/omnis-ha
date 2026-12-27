@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from omnis.client import OmnisClient
+from omnis.client import Hold, OmnisClient
 from .const import DOMAIN, CONF_INSTITUTION, CONF_VIEW
 
 _LOGGER = logging.getLogger(__name__)
@@ -105,11 +105,26 @@ class OmnisCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             await self._async_login()
             return await func()
 
+    async def _async_get_holds(self) -> list[Hold] | None:
+        """Return holds, or None if unknown: loans matter more, so don't fail."""
+        try:
+            requests = await self.client.get_requests()
+        except Exception as err:
+            _LOGGER.warning("Could not fetch holds: %s", err)
+            return None
+        holds = [request.hold for request in requests if request.category == "hold"]
+        if None in holds:
+            # omnis-py couldn't parse it; a count without it would be misleading
+            _LOGGER.warning("Unexpected format of %s hold(s)", holds.count(None))
+            return None
+        return holds
+
     async def _async_update_data(self) -> dict[str, Any]:
         async def fetch() -> dict[str, Any]:
             return {
                 "user_info": await self.client.get_user_info(),
                 "loans": await self.client.get_loans(),
+                "holds": await self._async_get_holds(),
             }
 
         try:

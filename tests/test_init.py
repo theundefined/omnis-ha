@@ -58,6 +58,7 @@ async def test_unique_ids_are_stable(hass, loaded_entry):
         "entry1_total_loans",
         "entry1_fines",
         "entry1_next_due",
+        "entry1_holds_ready",
         "entry1_Filia 1",
         "entry1_calendar",
     }

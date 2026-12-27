@@ -18,6 +18,8 @@ Integracja kont bibliotecznych systemu OMNIS (Ex Libris Primo). Obecnie zoptymal
     *   Attributes include days remaining, book title, and location / Atrybuty zawierają liczbę pozostałych dni, tytuł książki i filię.
 *   💰 **Fines / Kary**:
     *   Monitoring of account balance and fines / Monitorowanie salda kar na koncie.
+*   📦 **Holds / Zamówienia**:
+    *   Number of holds ready for pickup; all holds with their status and pickup location are in the attributes / Liczba zamówień gotowych do odbioru; wszystkie zamówienia ze statusem i miejscem odbioru są w atrybutach.
 *   🔄 **Renewals / Prolongaty**:
     *   Service `omnis.renew_loan` to renew books directly from HA / Usługa do prolongowania książek bezpośrednio z HA.
     *   The action fails with an error when the library rejects the renewal; `loan_id` is listed in the attributes of the total loans sensor / Akcja kończy się błędem, gdy biblioteka odrzuci prolongatę; `loan_id` jest w atrybutach sensora wszystkich wypożyczeń.

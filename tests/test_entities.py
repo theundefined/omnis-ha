@@ -1,10 +1,11 @@
 from datetime import datetime
 
+import httpx
 import pytest
 
 from homeassistant.util import dt as dt_util
 
-from .conftest import make_loan
+from .conftest import make_hold, make_loan
 from .test_init import poll, state
 
 
@@ -57,6 +58,43 @@ async def test_branch_sensor_is_added_for_new_branch(hass, library, loaded_entry
     library.loans.pop()
     await poll(hass)
     assert state(hass, "entry1_Filia 2").state == "0"
+
+
+async def test_holds_ready_for_pickup(hass, library, loaded_entry):
+    assert state(hass, "entry1_holds_ready").state == "0"
+
+    library.holds = [
+        make_hold("Ready", "Na półce rezerwacji do 20/01/2027", "Y"),
+        make_hold("Waiting", "W realizacji", "N"),
+    ]
+    await poll(hass)
+    holds = state(hass, "entry1_holds_ready")
+    assert holds.state == "1"
+    assert [(h["title"], h["ready"]) for h in holds.attributes["holds"]] == [
+        ("Ready", True),
+        ("Waiting", False),
+    ]
+    assert holds.attributes["holds"][0]["pickup_location"] == "Filia 1"
+
+
+async def test_failure_of_holds_does_not_affect_loans(hass, library, loaded_entry):
+    library.requests_error = httpx.Response(500)
+    await poll(hass)
+    assert state(hass, "entry1_holds_ready").state == "unknown"
+    assert state(hass, "entry1_total_loans").state == "1"
+
+
+async def test_unexpected_hold_format_is_not_hidden(
+    hass, library, loaded_entry, caplog
+):
+    broken = make_hold("Broken", "Na półce rezerwacji do 20/01/2027", "Y")
+    del broken["requestid"]
+    library.holds = [broken, make_hold("Waiting", "W realizacji", "N")]
+    await poll(hass)
+    assert state(hass, "entry1_holds_ready").state == "unknown"
+    assert state(hass, "entry1_total_loans").state == "1"
+    assert "Unexpected format of 1 hold(s)" in caplog.text
+    assert "Broken" not in caplog.text
 
 
 async def get_events(hass, start, end):

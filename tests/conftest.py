@@ -40,12 +40,25 @@ def make_loan(loan_id="loan-1", due="20270115", branch="Filia 1", **extra):
     }
 
 
+def make_hold(title, status, available):
+    return {
+        "requestid": f"request-{title}",
+        "title": title,
+        "holdstatus": status,
+        "available": available,
+        "cancel": "Y",
+        "pickuplocationname": "Filia 1",
+    }
+
+
 class FakeLibrary:
     """Minimal Primo server, with switches for the failure modes."""
 
     def __init__(self, router):
         self.password = "secret"
         self.loans = [make_loan()]
+        self.holds = []
+        self.requests_error = None  # httpx.Response
         self.valid_tokens = set()
         self.logins = 0
         self.renewed = []
@@ -58,6 +71,7 @@ class FakeLibrary:
         router.post("/primaws/suprimaLogin").mock(side_effect=self._login)
         router.get(f"{account}/counters").mock(side_effect=self._counters)
         router.get(f"{account}/loans").mock(side_effect=self._loans)
+        router.get(f"{account}/requests").mock(side_effect=self._requests)
         router.post(f"{account}/renew_loans").mock(side_effect=self._renew)
 
     def expire_session(self):
@@ -103,6 +117,15 @@ class FakeLibrary:
     def _loans(self, request):
         return self._unauthorized(request) or httpx.Response(
             200, json={"data": {"loans": {"loan": self.loans, "showmore": []}}}
+        )
+
+    def _requests(self, request):
+        # Without holds, Primo leaves the whole category out
+        data = {"holds": {"hold": self.holds}} if self.holds else {}
+        return (
+            self._unauthorized(request)
+            or self.requests_error
+            or httpx.Response(200, json={"data": data})
         )
 
     def _renew(self, request):
