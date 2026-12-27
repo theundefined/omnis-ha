@@ -34,6 +34,9 @@ async def async_setup_entry(
     # Next Due Date sensor
     entities.append(OmnisNextDueSensor(coordinator, entry))
 
+    # Holds ready for pickup sensor
+    entities.append(OmnisHoldsReadySensor(coordinator, entry))
+
     async_add_entities(entities)
 
     # Branch sensors: added also later, when a book from a new branch is borrowed
@@ -201,6 +204,40 @@ class OmnisNextDueSensor(OmnisBaseSensor):
             "book_author": nearest_loan.author,
             "library_branch": nearest_loan.location_name,
             "due_date_str": nearest_loan.due_date,
+        }
+
+
+class OmnisHoldsReadySensor(OmnisBaseSensor):
+    """Sensor for the number of holds waiting on the hold shelf."""
+
+    def __init__(self, coordinator, entry):
+        super().__init__(coordinator, entry)
+        self._attr_name = "Zamówienia do odbioru"
+        self._attr_unique_id = f"{entry.entry_id}_holds_ready"
+        self._attr_icon = "mdi:book-clock"
+        self._attr_state_class = SensorStateClass.MEASUREMENT
+        self._attr_native_unit_of_measurement = "szt."
+
+    @property
+    def native_value(self):
+        holds = self.coordinator.data["holds"]
+        if holds is None:
+            return None
+        return sum(hold.available for hold in holds)
+
+    @property
+    def extra_state_attributes(self):
+        return {
+            "holds": [
+                {
+                    "title": hold.title,
+                    "author": hold.author,
+                    "status": hold.status,
+                    "ready": hold.available,
+                    "pickup_location": hold.pickup_location,
+                }
+                for hold in self.coordinator.data["holds"] or []
+            ]
         }
 
 
