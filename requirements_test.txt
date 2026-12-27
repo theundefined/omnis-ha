@@ -4,4 +4,4 @@
 -c https://raw.githubusercontent.com/home-assistant/core/2026.10.4/homeassistant/package_constraints.txt
 pytest-homeassistant-custom-component==0.13.375
 # Same as "requirements" in custom_components/omnis/manifest.json
-omnis-py==0.2.14
+omnis-py==0.4.0
